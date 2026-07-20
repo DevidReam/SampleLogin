@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Form Responsive System</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- FontAwesome for the eye icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="login-wrapper">
+
+        <div class="login-card" id="loginForm">
+            <h2>Welcome Back</h2>
+            <p>Please enter your details to sign in.</p>
+            <form id="actualLoginForm">
+                <div class="input-group">
+                    <input type="email" name="email" required>
+                    <label>Email Address</label>
+                </div>
+                <div class="input-group">
+                    <input type="password" name="password" id="loginPassword" required>
+                    <label>Password</label>
+                    <i class="fa-solid fa-eye toggle-password"
+                        onclick="togglePasswordVisibility('loginPassword', this)"></i>
+                </div>
+                <div class="options">
+                    <label><input type="checkbox"> Remember me</label>
+                    <a href="javascript:void(0)" onclick="showForm('resetForm')" class="forgot-link">Forgot
+                        Password?</a>
+                </div>
+                <button type="submit" class="login-btn">Sign In</button>
+                <div class="register-link">
+                    Don't have an account? <a href="javascript:void(0)" onclick="showForm('signupForm')">Sign up</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="login-card hidden" id="signupForm">
+            <h2>Create Account</h2>
+            <p>Join us today! It only takes a minute.</p>
+            <form id="actualSignupForm">
+                <div class="input-group">
+                    <input type="text" name="fullname" required>
+                    <label>Full Name</label>
+                </div>
+                <div class="input-group">
+                    <input type="email" name="email" required>
+                    <label>Email Address</label>
+                </div>
+                <div class="input-group">
+                    <input type="password" name="password" id="signupPassword" required>
+                    <label>Create Password</label>
+                    <i class="fa-solid fa-eye toggle-password"
+                        onclick="togglePasswordVisibility('signupPassword', this)"></i>
+                </div>
+                <button type="submit" class="login-btn">Register Now</button>
+                <div class="register-link">
+                    Already have an account? <a href="javascript:void(0)" onclick="showForm('loginForm')">Sign in</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="login-card hidden" id="resetForm">
+            <h2>Reset Password</h2>
+            <p>Enter your email to receive a 6-digit OTP code.</p>
+            <form action="/reset-request" method="POST">
+                <div class="input-group">
+                    <input type="email" name="email" required>
+                    <label>Email Address</label>
+                </div>
+                <div class="otp-section hidden" id="otpSection">
+                    <div class="input-group">
+                        <input type="text" name="otp" maxlength="6" placeholder="Enter 6-digit OTP">
+                    </div>
+                </div>
+                <button type="button" id="otpBtn" class="login-btn" onclick="requestOTP()">Send OTP</button>
+                <div class="register-link">
+                    <a href="javascript:void(0)" onclick="showForm('loginForm')">Back to Login</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Custom Alert Modal -->
+    <div id="customAlert" class="custom-alert hidden">
+        <div class="alert-content">
+            <h3 id="alertTitle">Message</h3>
+            <p id="alertMessage">This is an alert!</p>
+            <button onclick="closeAlert()" class="login-btn alert-btn">OK</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

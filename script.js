@@ -1,0 +1,108 @@
+function showForm(formId) {
+    // Hide all forms
+    document.getElementById('loginForm').classList.add('hidden');
+    document.getElementById('signupForm').classList.add('hidden');
+    document.getElementById('resetForm').classList.add('hidden');
+
+    // Show the requested form
+    document.getElementById(formId).classList.remove('hidden');
+}
+
+function requestOTP() {
+    const btn = document.getElementById('otpBtn');
+    const otpSection = document.getElementById('otpSection');
+
+    // Simulate sending email
+    btn.innerText = "Verifying...";
+
+    setTimeout(() => {
+        otpSection.classList.remove('hidden');
+        btn.innerText = "Verify OTP";
+        btn.style.background = "#28a745"; // Change to green when ready to verify
+        alert("A 6-digit OTP has been sent to your email!");
+    }, 1500);
+}
+
+function showCustomAlert(title, message) {
+    const alertModal = document.getElementById('customAlert');
+    const alertTitle = document.getElementById('alertTitle');
+    const alertMessage = document.getElementById('alertMessage');
+
+    if (alertModal && alertTitle && alertMessage) {
+        alertTitle.innerText = title;
+        alertMessage.innerText = message;
+        alertModal.classList.remove('hidden');
+    } else {
+        // Fallback to native alert if elements aren't found
+        alert(message);
+    }
+}
+
+function closeAlert() {
+    const alertModal = document.getElementById('customAlert');
+    if (alertModal) {
+        alertModal.classList.add('hidden');
+    }
+}
+
+function togglePasswordVisibility(inputId, iconElement) {
+    const input = document.getElementById(inputId);
+    if (input.type === 'password') {
+        input.type = 'text';
+        iconElement.classList.remove('fa-eye');
+        iconElement.classList.add('fa-eye-slash');
+    } else {
+        input.type = 'password';
+        iconElement.classList.remove('fa-eye-slash');
+        iconElement.classList.add('fa-eye');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const loginForm = document.getElementById('actualLoginForm');
+    if (loginForm) {
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new URLSearchParams(new FormData(loginForm));
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: formData
+                });
+                const result = await response.json();
+                if (result.success) {
+                    window.location.href = '/home.html';
+                } else {
+                    showCustomAlert('Login Failed', result.message || 'Invalid Username or Password');
+                }
+            } catch (err) {
+                showCustomAlert('Connection Error', 'Error connecting to the server. Please try again.');
+            }
+        });
+    }
+
+    const signupForm = document.getElementById('actualSignupForm');
+    if (signupForm) {
+        signupForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new URLSearchParams(new FormData(signupForm));
+            try {
+                const response = await fetch('/signup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: formData
+                });
+                const result = await response.json();
+                if (result.success) {
+                    showCustomAlert('Success', result.message);
+                    showForm('loginForm');
+                } else {
+                    showCustomAlert('Signup Failed', result.message || 'Signup failed.');
+                }
+            } catch (err) {
+                showCustomAlert('Connection Error', 'Error connecting to the server. Please try again.');
+            }
+        });
+    }
+});

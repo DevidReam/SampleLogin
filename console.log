@@ -1,0 +1,25 @@
+app.post('/signup', async (req, res) => {
+    console.log("1. Signup request received!");
+    console.log("2. Form Data:", req.body);
+
+    try {
+        console.log("3. Attempting to connect to SQL...");
+        let pool = await sql.connect(config);
+        console.log("4. Connected to SQL successfully!");
+
+        const { fullname, email, password } = req.body;
+        
+        await pool.request()
+            .input('name', sql.NVarChar, fullname)
+            .input('email', sql.NVarChar, email)
+            .input('pass', sql.NVarChar, password)
+            .query('INSERT INTO tbluser (FullName, Email, Password) VALUES (@name, @email, @pass)');
+            
+        console.log("5. Data inserted into tbluser!");
+        res.send("Signup Successful! <a href='/index.html'>Login here</a>");
+    } catch (err) {
+        console.log("!!! ERROR OCCURRED !!!");
+        console.error(err.message);
+        res.status(500).send("Error: " + err.message);
+    }
+});

@@ -12,14 +12,14 @@ function requestOTP() {
     const btn = document.getElementById('otpBtn');
     const otpSection = document.getElementById('otpSection');
 
-    // Simulate sending email
+    // Simulate sending OTP
     btn.innerText = "Verifying...";
 
     setTimeout(() => {
         otpSection.classList.remove('hidden');
         btn.innerText = "Verify OTP";
         btn.style.background = "#28a745"; // Change to green when ready to verify
-        alert("A 6-digit OTP has been sent to your email!");
+        alert("A 6-digit OTP has been sent to your account!");
     }, 1500);
 }
 
@@ -70,14 +70,21 @@ document.addEventListener('DOMContentLoaded', () => {
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                     body: formData
                 });
-                const result = await response.json();
-                if (result.success) {
+                const text = await response.text();
+                let result;
+                try {
+                    result = JSON.parse(text);
+                } catch (parseErr) {
+                    showCustomAlert('Server Error', text || 'Invalid server response.');
+                    return;
+                }
+                if (response.ok && result.success) {
                     window.location.href = '/home.html';
                 } else {
                     showCustomAlert('Login Failed', result.message || 'Invalid Username or Password');
                 }
             } catch (err) {
-                showCustomAlert('Connection Error', 'Error connecting to the server. Please try again.');
+                showCustomAlert('Connection Error', `Error connecting to the server. ${err.message}`);
             }
         });
     }
@@ -93,7 +100,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                     body: formData
                 });
-                const result = await response.json();
+                const text = await response.text();
+                let result;
+                try {
+                    result = JSON.parse(text);
+                } catch (parseErr) {
+                    showCustomAlert('Server Error', text || 'Invalid server response.');
+                    return;
+                }
                 if (result.success) {
                     showCustomAlert('Success', result.message);
                     showForm('loginForm');
@@ -101,7 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     showCustomAlert('Signup Failed', result.message || 'Signup failed.');
                 }
             } catch (err) {
-                showCustomAlert('Connection Error', 'Error connecting to the server. Please try again.');
+                showCustomAlert('Connection Error', `Error connecting to the server. ${err.message}`);
             }
         });
     }

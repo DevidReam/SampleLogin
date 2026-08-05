@@ -43,4 +43,14 @@ window.BACKEND_URL = 'https://your-backend-host.com';
 
 - `dotenv.env` is only used by the backend server.
 - `DB_SERVER`, `DB_USER`, `DB_PASSWORD`, and other database settings must be set on the host running `server.js`.
-- If you want, I can help you prepare a hosted deployment for the Node backend.
+- This repo now includes a GitHub Actions workflow for Heroku deployment at `.github/workflows/heroku-deploy.yml`.
+
+## Heroku deployment setup
+
+To deploy automatically from GitHub to Heroku, add these repository secrets:
+
+- `HEROKU_API_KEY`
+- `HEROKU_APP_NAME`
+- `HEROKU_EMAIL`
+
+Then push to `main` and GitHub Actions will deploy the app.

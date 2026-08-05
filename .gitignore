@@ -39,5 +39,8 @@
 #*.[pP][pP][sS]
 #*.[pP][pP][sS][mM]
 
+# Node modules
+node_modules/
+
 # Environment configuration
 dotenv.env

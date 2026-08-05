@@ -58,12 +58,81 @@ function togglePasswordVisibility(inputId, iconElement) {
     }
 }
 
+function isGitHubPages() {
+    return window.location.hostname.endsWith('github.io');
+}
+
+function getStaticUsers() {
+    const saved = localStorage.getItem('sampleLoginUsers');
+    if (!saved) {
+        const defaultUsers = [{
+            tillUID: 1,
+            tillAcctNr: '0001',
+            tillUsername: 'etrust',
+            tillCurrId: 'KHR',
+            tillActive: true,
+            tillBranch: 'Default',
+            tillPwd: 'ounmomrath'
+        }];
+        localStorage.setItem('sampleLoginUsers', JSON.stringify(defaultUsers));
+        return defaultUsers;
+    }
+    try {
+        return JSON.parse(saved);
+    } catch (err) {
+        localStorage.removeItem('sampleLoginUsers');
+        return getStaticUsers();
+    }
+}
+
+function saveStaticUsers(users) {
+    localStorage.setItem('sampleLoginUsers', JSON.stringify(users));
+}
+
+function staticLogin(form) {
+    const users = getStaticUsers();
+    const username = form.get('tillUsername');
+    const password = form.get('tillPwd');
+    const user = users.find((u) => u.tillUsername === username && u.tillPwd === password);
+    return user ? { success: true, message: 'Login Successful!' } : { success: false, message: 'Invalid Username or Password' };
+}
+
+function staticSignup(form) {
+    const users = getStaticUsers();
+    const tillUsername = form.get('tillUsername');
+    if (users.some((u) => u.tillUsername === tillUsername)) {
+        return { success: false, message: 'Username already exists.' };
+    }
+    const nextUID = Math.max(0, ...users.map((u) => u.tillUID || 0)) + 1;
+    users.push({
+        tillUID: nextUID,
+        tillAcctNr: form.get('tillAcctNr') || '',
+        tillUsername,
+        tillCurrId: form.get('tillCurrId') || '',
+        tillActive: form.get('tillActive') === 'on',
+        tillBranch: form.get('tillBranch') || '',
+        tillPwd: form.get('tillPwd') || ''
+    });
+    saveStaticUsers(users);
+    return { success: true, message: 'Signup Successful!' };
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+    const useStatic = isGitHubPages() && !window.BACKEND_URL;
     const loginForm = document.getElementById('actualLoginForm');
     if (loginForm) {
         loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const formData = new URLSearchParams(new FormData(loginForm));
+            if (useStatic) {
+                const result = staticLogin(formData);
+                if (result.success) {
+                    window.location.href = '/home.html';
+                } else {
+                    showCustomAlert('Login Failed', result.message);
+                }
+                return;
+            }
             try {
                 const baseUrl = window.BACKEND_URL || '';
                 const endpoint = baseUrl ? `${baseUrl.replace(/\/$/, '')}/login` : '/login';
@@ -96,6 +165,16 @@ document.addEventListener('DOMContentLoaded', () => {
         signupForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const formData = new URLSearchParams(new FormData(signupForm));
+            if (useStatic) {
+                const result = staticSignup(formData);
+                if (result.success) {
+                    showCustomAlert('Success', result.message);
+                    showForm('loginForm');
+                } else {
+                    showCustomAlert('Signup Failed', result.message);
+                }
+                return;
+            }
             try {
                 const baseUrl = window.BACKEND_URL || '';
                 const endpoint = baseUrl ? `${baseUrl.replace(/\/$/, '')}/signup` : '/signup';

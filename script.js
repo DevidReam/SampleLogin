@@ -65,7 +65,9 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
             const formData = new URLSearchParams(new FormData(loginForm));
             try {
-                const response = await fetch('/login', {
+                const baseUrl = window.BACKEND_URL || '';
+                const endpoint = baseUrl ? `${baseUrl.replace(/\/$/, '')}/login` : '/login';
+                const response = await fetch(endpoint, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                     body: formData
@@ -95,7 +97,9 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
             const formData = new URLSearchParams(new FormData(signupForm));
             try {
-                const response = await fetch('/signup', {
+                const baseUrl = window.BACKEND_URL || '';
+                const endpoint = baseUrl ? `${baseUrl.replace(/\/$/, '')}/signup` : '/signup';
+                const response = await fetch(endpoint, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
                     body: formData
